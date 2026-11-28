@@ -1,188 +1,941 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="SIMTELE-RISK: simulación académica y análisis de métodos numéricos.">
-    <title>SIMTELE-RISK | Métodos Numéricos</title>
+
+    <meta name="description" content="SIMTELE-RISK: simulación y análisis de métodos numéricos para sistemas hipotéticos de transporte por cable.">
+
+    <title>SIMTELE-RISK | Laboratorio Numérico</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
     <link rel="stylesheet" href="css/styles.css">
 </head>
+
 <body>
-    <header>
-        <div class="header-content">
-            <div class="logo">SIMTELE<span>-RISK</span></div>
-            <div class="header-label">
-                PROYECTO INTEGRADOR<br>
-                COM-254 · MÉTODOS NUMÉRICOS I
+
+    <!-- =====================================================
+         MENÚ LATERAL
+    ====================================================== -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="fa-solid fa-tower-broadcast"></i>
+            </div>
+
+            <div>
+                <span class="brand-title">
+                    SIMTELE<span>-RISK</span>
+                </span>
+
+                <span class="brand-sub">
+                    NUMERICAL LAB v3.0
+                </span>
             </div>
         </div>
-    </header>
 
-    <main>
-        <section class="hero">
-            <span class="hero-label">SIMULACIÓN Y ANÁLISIS NUMÉRICO</span>
-            <h1>Análisis de sistemas<br><span>y métodos numéricos</span></h1>
-            <p>
-                Plataforma académica para estudiar cuatro casos hipotéticos relacionados
-                con el transporte por cable. Integra sistemas lineales, raíces,
-                integración, ecuaciones diferenciales e interpolación.
-            </p>
-            <div class="hero-tags">
-                <span>SEMANA 1 · SISTEMAS LINEALES</span>
-                <span>SEMANA 2 · MÉTODOS AVANZADOS</span>
+        <div class="nav-label">GENERAL</div>
+
+        <nav class="nav-menu">
+
+            <button
+                class="nav-item active"
+                data-view="dashboard"
+                onclick="App.switchView('dashboard')">
+
+                <i class="fa-solid fa-house"></i>
+                Panel general
+            </button>
+
+            <button
+                class="nav-item"
+                data-view="lab"
+                onclick="App.switchView('lab')">
+
+                <i class="fa-solid fa-flask"></i>
+                Laboratorio
+            </button>
+
+            <button
+                class="nav-item"
+                data-view="matriz"
+                onclick="App.switchView('matriz')">
+
+                <i class="fa-solid fa-table-cells-large"></i>
+                Matriz 3 × 4
+            </button>
+
+            <button
+                class="nav-item"
+                data-view="historial"
+                onclick="App.switchView('historial')">
+
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                Historial
+
+                <span class="badge-count" id="hist-count">0</span>
+            </button>
+
+            <button
+                class="nav-item"
+                data-view="der"
+                onclick="App.switchView('der')">
+
+                <i class="fa-solid fa-diagram-project"></i>
+                Modelo DER / SQL
+            </button>
+
+        </nav>
+
+        <div class="nav-label">ACCESO RÁPIDO</div>
+
+        <div class="quick-modules">
+
+            <button class="q-mod" onclick="App.openModule('detencion')">
+                <span class="dot" style="background:#0ea5e9"></span>
+                M01 · Detención
+            </button>
+
+            <button class="q-mod" onclick="App.openModule('deterioro')">
+                <span class="dot" style="background:#f59e0b"></span>
+                M02 · Deterioro
+            </button>
+
+            <button class="q-mod" onclick="App.openModule('oscilaciones')">
+                <span class="dot" style="background:#10b981"></span>
+                M03 · Oscilaciones
+            </button>
+
+            <button class="q-mod" onclick="App.openModule('sensores')">
+                <span class="dot" style="background:#8b5cf6"></span>
+                M04 · Sensores
+            </button>
+
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="academic-pill">
+                <i class="fa-solid fa-graduation-cap"></i>
+
+                <span>
+                    COM-254 · Métodos Numéricos I
+                </span>
             </div>
-        </section>
+        </div>
 
-        <section>
+    </aside>
+
+
+    <!-- =====================================================
+         CONTENIDO PRINCIPAL
+    ====================================================== -->
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h1 id="page-title">
+                    Panel General de Casos de Estudio
+                </h1>
+
+                <p id="page-subtitle">
+                    Cuatro módulos y tres escenarios experimentales por módulo
+                </p>
+            </div>
+
+            <div class="topbar-actions">
+
+                <button
+                    class="btn btn-outline"
+                    onclick="App.switchView('dashboard')">
+
+                    <i class="fa-solid fa-house"></i>
+                    Inicio
+                </button>
+
+                <button
+                    class="btn btn-primary"
+                    onclick="App.switchView('lab')">
+
+                    <i class="fa-solid fa-play"></i>
+                    Ir al laboratorio
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <!-- =================================================
+             VISTA 1: DASHBOARD
+        ================================================== -->
+
+        <section id="view-dashboard" class="view active fade-in">
+
+            <div class="hero-banner">
+
+                <div class="hero-copy">
+
+                    <span class="tag-pill">
+                        PROYECTO INTEGRADOR · COM-254
+                    </span>
+
+                    <h2>
+                        Laboratorio de simulación numérica
+                    </h2>
+
+                    <p>
+                        SIMTELE-RISK integra métodos numéricos para estudiar
+                        cuatro situaciones hipotéticas de un sistema de
+                        transporte por cable. Permite ejecutar experimentos,
+                        comparar aproximaciones, analizar errores y conservar
+                        los resultados.
+                    </p>
+
+                    <p class="hero-note">
+                        Los parámetros y resultados son sintéticos y tienen
+                        fines exclusivamente académicos.
+                    </p>
+
+                </div>
+
+                <div class="hero-stats">
+
+                    <div class="stat-box">
+                        <span class="stat-num">4</span>
+                        <span class="stat-lbl">Módulos</span>
+                    </div>
+
+                    <div class="stat-box">
+                        <span class="stat-num">3</span>
+                        <span class="stat-lbl">Escenarios</span>
+                    </div>
+
+                    <div class="stat-box">
+                        <span class="stat-num">12</span>
+                        <span class="stat-lbl">Experimentos</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+
             <div class="section-heading">
-                <h2>Casos de estudio</h2>
-                <p>Selecciona uno de los cuatro módulos del proyecto.</p>
+                <div>
+                    <h2>Casos de estudio</h2>
+                    <p>Selecciona un módulo para abrir su laboratorio.</p>
+                </div>
             </div>
-            <div id="casos" class="cases-grid"></div>
+
+            <div
+                class="cards-grid"
+                id="module-cards-container">
+            </div>
+
+
+            <div class="panel-card project-info">
+
+                <div class="panel-head">
+                    <h3>
+                        <i class="fa-solid fa-circle-info"></i>
+                        Información del proyecto
+                    </h3>
+                </div>
+
+                <div class="info-grid">
+
+                    <div>
+                        <span class="info-label">Universidad</span>
+                        <strong>Universidad Mayor de San Andrés</strong>
+                    </div>
+
+                    <div>
+                        <span class="info-label">Facultad</span>
+                        <strong>Ciencias Puras y Naturales</strong>
+                    </div>
+
+                    <div>
+                        <span class="info-label">Carrera / Mención</span>
+                        <strong>Ingeniería de Sistemas</strong>
+                    </div>
+
+                    <div>
+                        <span class="info-label">Asignatura</span>
+                        <strong>COM-254 · Métodos Numéricos I</strong>
+                    </div>
+
+                    <div>
+                        <span class="info-label">Proyecto</span>
+                        <strong>SIMTELE-RISK</strong>
+                    </div>
+
+                    <div>
+                        <span class="info-label">Ubicación</span>
+                        <strong>La Paz · Bolivia</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
         </section>
 
-        <section id="detalle-caso" class="panel">
-            <span id="codigo-caso" class="hero-label">MÓDULO 01</span>
-            <h2 id="titulo-caso"></h2>
-            <p id="descripcion-caso"></p>
 
-            <h3>Pregunta del caso</h3>
-            <p id="pregunta-caso"></p>
+        <!-- =================================================
+             VISTA 2: LABORATORIO
+        ================================================== -->
 
-            <h3>Modelo matemático</h3>
-            <div id="modelo-caso" class="model-box"></div>
+        <section id="view-lab" class="view fade-in">
 
-            <h3>Ecuaciones principales</h3>
-            <ul id="ecuaciones-caso" class="equations-list"></ul>
+            <!-- Selección de módulo y escenario -->
 
-            <h3>Métodos numéricos relacionados</h3>
-            <p id="metodos-caso"></p>
+            <div class="lab-header-card">
 
-            <h3>Escenarios definidos</h3>
-            <div id="escenarios-caso" class="scenarios-grid"></div>
-        </section>
+                <div class="lab-selectors">
 
-        <section id="seccion-experimento" class="panel">
-            <div class="section-heading">
-                <h2>Laboratorio de simulación</h2>
-                <p>Configura el escenario, el método y sus parámetros.</p>
+                    <div class="control-group">
+
+                        <label for="sel-modulo">
+                            Caso de estudio
+                        </label>
+
+                        <select
+                            id="sel-modulo"
+                            onchange="App.onSelectModulo()">
+
+                            <option value="detencion">
+                                Módulo 01 — Detención de emergencia
+                            </option>
+
+                            <option value="deterioro">
+                                Módulo 02 — Deterioro mecánico
+                            </option>
+
+                            <option value="oscilaciones">
+                                Módulo 03 — Oscilaciones por viento
+                            </option>
+
+                            <option value="sensores">
+                                Módulo 04 — Reconstrucción de señales
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="control-group">
+
+                        <label>Condición experimental</label>
+
+                        <div class="scenario-pills">
+
+                            <button
+                                class="scen-btn active"
+                                data-scen="NORMAL"
+                                onclick="App.onSelectEscenario('NORMAL')">
+
+                                NORMAL
+                            </button>
+
+                            <button
+                                class="scen-btn"
+                                data-scen="ESTRES"
+                                onclick="App.onSelectEscenario('ESTRES')">
+
+                                ESTRÉS
+                            </button>
+
+                            <button
+                                class="scen-btn"
+                                data-scen="MAL_CONDICIONADO"
+                                onclick="App.onSelectEscenario('MAL_CONDICIONADO')">
+
+                                MAL CONDICIONADO
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div
+                    class="model-summary"
+                    id="lab-model-info">
+                </div>
+
             </div>
 
-            <div class="controls-grid">
-                <div class="control-group">
-                    <label for="escenario">Escenario</label>
-                    <select id="escenario">
-                        <option value="NORMAL">Normal</option>
-                        <option value="ESTRES">Estrés</option>
-                        <option value="MAL_CONDICIONADO">Mal condicionado</option>
-                    </select>
+
+            <!-- Parámetros -->
+
+            <div class="panel-card">
+
+                <div class="panel-head">
+
+                    <h3>
+                        <i class="fa-solid fa-sliders"></i>
+                        Parámetros del modelo
+                    </h3>
+
+                    <div class="btn-group">
+
+                        <button
+                            class="btn btn-sm btn-outline"
+                            onclick="App.resetParams()">
+
+                            <i class="fa-solid fa-rotate-left"></i>
+                            Restaurar
+                        </button>
+
+                        <button
+                            class="btn btn-sm btn-success"
+                            onclick="App.guardarSimulacionActual()">
+
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            Guardar
+                        </button>
+
+                        <button
+                            class="btn btn-sm btn-primary"
+                            onclick="App.ejecutarSimulacion()">
+
+                            <i class="fa-solid fa-play"></i>
+                            Ejecutar
+                        </button>
+
+                    </div>
+
                 </div>
 
-                <div class="control-group">
-                    <label for="metodo">Método numérico</label>
-                    <select id="metodo"></select>
+
+                <div
+                    class="params-grid"
+                    id="params-container">
                 </div>
 
-                <div class="control-group">
-                    <label for="tolerancia">Tolerancia</label>
-                    <input type="number" id="tolerancia" value="0.00000001" min="0.0000000001" step="any">
+
+                <div
+                    id="validation-banner"
+                    class="alert-banner hidden">
                 </div>
 
-                <div class="control-group">
-                    <label for="max-iter">Máximo de iteraciones</label>
-                    <input type="number" id="max-iter" value="500" min="1" max="10000">
-                </div>
-
-                <div class="control-group">
-                    <label for="paso">Paso h (EDO)</label>
-                    <input type="number" id="paso" value="0.05" min="0.0001" step="any">
-                </div>
-
-                <div class="control-group">
-                    <label for="subintervalos">Subintervalos (integración)</label>
-                    <input type="number" id="subintervalos" value="20" min="2" step="1">
-                </div>
             </div>
 
-            <h3>Parámetros del modelo</h3>
-            <div id="parametros-dinamicos" class="controls-grid"></div>
 
-            <div id="descripcion-metodo" class="method-description"></div>
+            <!-- Tabla de resultados -->
 
-            <div class="actions">
-                <button id="ejecutar">Ejecutar método</button>
-                <button id="guardar" class="secondary-button" disabled>Guardar simulación</button>
+            <div class="panel-card">
+
+                <div class="panel-head">
+
+                    <h3>
+                        <i class="fa-solid fa-square-root-variable"></i>
+                        Comparación de métodos y teoría de errores
+                    </h3>
+
+                    <span class="ref-tag">
+                        Referencias numéricas y analíticas
+                    </span>
+
+                </div>
+
+
+                <div class="table-responsive">
+
+                    <table class="data-table">
+
+                        <thead>
+                            <tr>
+                                <th>Familia / Método</th>
+                                <th>Aproximación</th>
+                                <th>Referencia</th>
+                                <th>Error absoluto</th>
+                                <th>Error relativo</th>
+                                <th>Error %</th>
+                                <th>Residual</th>
+                                <th>Iteraciones</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tbody-resultados">
+                            <tr>
+                                <td colspan="9">
+                                    Ejecuta una simulación para mostrar resultados.
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
             </div>
 
-            <p id="mensaje-estado" class="status-message">Inicializando aplicación...</p>
 
-            <div id="resultado"></div>
+            <!-- Gráficos -->
 
-            <h3>Tabla de iteraciones y aproximaciones</h3>
-            <div id="tabla-iteraciones" class="table-wrapper"></div>
-
-            <h3>Tabla de errores</h3>
-            <div id="tabla-errores" class="table-wrapper"></div>
-
-            <h3>Visualización de resultados</h3>
             <div class="charts-grid">
-                <article class="chart-card">
-                    <h4 id="titulo-grafico-modelo">Evolución del resultado</h4>
-                    <canvas id="grafico-modelo" width="700" height="300"></canvas>
-                </article>
-                <article class="chart-card">
-                    <h4 id="titulo-grafico-error">Error o comparación</h4>
-                    <canvas id="grafico-error" width="700" height="300"></canvas>
-                </article>
+
+                <div class="panel-card">
+
+                    <div class="panel-head">
+                        <h3 id="chart1-title">
+                            <i class="fa-solid fa-chart-line"></i>
+                            Evolución del fenómeno
+                        </h3>
+                    </div>
+
+                    <div class="canvas-wrap">
+                        <canvas id="canvas-chart-1"></canvas>
+                    </div>
+
+                </div>
+
+
+                <div class="panel-card">
+
+                    <div class="panel-head">
+                        <h3 id="chart2-title">
+                            <i class="fa-solid fa-chart-area"></i>
+                            Error y comparación
+                        </h3>
+                    </div>
+
+                    <div class="canvas-wrap">
+                        <canvas id="canvas-chart-2"></canvas>
+                    </div>
+
+                </div>
+
             </div>
 
-            <h3>Conclusiones del experimento</h3>
-            <div id="conclusiones" class="conclusions-grid"></div>
-        </section>
 
-        <section class="panel">
-            <div class="section-heading">
-                <h2>Historial de simulaciones</h2>
-                <p>Busca, recupera, visualiza o vuelve a ejecutar experimentos guardados.</p>
+            <!-- Tabla de iteraciones -->
+
+            <div class="panel-card">
+
+                <div class="panel-head">
+                    <h3>
+                        <i class="fa-solid fa-list-ol"></i>
+                        Traza de iteraciones y refinamiento
+                    </h3>
+                </div>
+
+
+                <div class="table-responsive max-h-300">
+
+                    <table class="data-table">
+
+                        <thead id="thead-iteraciones">
+                        </thead>
+
+                        <tbody id="tbody-iteraciones">
+                        </tbody>
+
+                    </table>
+
+                </div>
+
             </div>
 
-            <div class="history-search">
-                <input type="search" id="buscar-historial" placeholder="Buscar por módulo, escenario o método...">
-                <button id="actualizar-historial" class="secondary-button">Actualizar historial</button>
+
+            <!-- Conclusiones -->
+
+            <div class="conclusions-grid">
+
+                <div class="conclusion-card num">
+
+                    <div class="conc-badge">
+                        <i class="fa-solid fa-calculator"></i>
+                        CONCLUSIÓN NUMÉRICA
+                    </div>
+
+                    <p id="conclusion-numerica">
+                        Ejecuta una simulación para obtener la conclusión numérica.
+                    </p>
+
+                </div>
+
+
+                <div class="conclusion-card app">
+
+                    <div class="conc-badge">
+                        <i class="fa-solid fa-gears"></i>
+                        CONCLUSIÓN DEL PROBLEMA
+                    </div>
+
+                    <p id="conclusion-problema">
+                        Ejecuta una simulación para obtener la interpretación aplicada.
+                    </p>
+
+                </div>
+
             </div>
 
-            <div id="historial"></div>
         </section>
 
-        <section class="panel note-panel">
-            <h2>Alcance académico</h2>
-            <p>
-                Todos los parámetros y resultados son sintéticos. SIMTELE-RISK es
-                una herramienta educativa y no está conectada a equipos, sensores
-                ni sistemas reales de Mi Teleférico.
-            </p>
-            <p>
-                <strong>Ingeniería de Sistemas:</strong> el proyecto integra
-                modelado matemático, algoritmos, interfaz web, persistencia,
-                validación y análisis de resultados.
-            </p>
+
+        <!-- =================================================
+             VISTA 3: MATRIZ 12 ESCENARIOS
+        ================================================== -->
+
+        <section id="view-matriz" class="view fade-in">
+
+            <div class="panel-card">
+
+                <div class="panel-head">
+
+                    <h3>
+                        <i class="fa-solid fa-table-list"></i>
+                        Matriz de experimentos: 4 módulos × 3 escenarios
+                    </h3>
+
+                    <button
+                        class="btn btn-sm btn-primary"
+                        onclick="App.ejecutarTodos12()">
+
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                        Recalcular matriz
+                    </button>
+
+                </div>
+
+
+                <p class="hint-text">
+                    Cada fila representa una ejecución independiente.
+                    Selecciona «Abrir» para revisar sus parámetros,
+                    resultados, gráficos y conclusiones.
+                </p>
+
+
+                <div class="table-responsive">
+
+                    <table class="data-table">
+
+                        <thead>
+                            <tr>
+                                <th>Módulo / Escenario</th>
+                                <th>Método principal</th>
+                                <th>Parámetros clave</th>
+                                <th>Aproximación</th>
+                                <th>Error / Residual</th>
+                                <th>Estado</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tbody-matriz-12">
+                            <tr>
+                                <td colspan="7">
+                                    Pulsa «Recalcular matriz» para ejecutar los doce escenarios.
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
         </section>
+
+
+        <!-- =================================================
+             VISTA 4: HISTORIAL
+        ================================================== -->
+
+        <section id="view-historial" class="view fade-in">
+
+            <div class="panel-card">
+
+                <div class="panel-head">
+
+                    <h3>
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        Historial de simulaciones
+                    </h3>
+
+                    <div class="btn-group">
+
+                        <input
+                            type="text"
+                            id="search-historial"
+                            class="search-input"
+                            placeholder="Buscar módulo, escenario o ID..."
+                            oninput="App.renderHistorial()"
+                        >
+
+                        <button
+                            class="btn btn-sm btn-outline"
+                            onclick="DBStore.exportarJSON()">
+
+                            <i class="fa-solid fa-file-export"></i>
+                            Exportar JSON
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <p class="hint-text">
+                    Las simulaciones guardadas en este navegador pueden
+                    recuperarse después de actualizar la página. La
+                    verificación vuelve a ejecutar el modelo con los
+                    parámetros almacenados y compara el resultado.
+                </p>
+
+
+                <div
+                    id="verificacion-banner"
+                    class="alert-banner hidden">
+                </div>
+
+
+                <div class="table-responsive">
+
+                    <table class="data-table">
+
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Fecha / Hora</th>
+                                <th>Caso de estudio</th>
+                                <th>Escenario</th>
+                                <th>Resumen</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tbody-historial">
+                            <tr>
+                                <td colspan="7">
+                                    No existen simulaciones guardadas.
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             VISTA 5: DER Y SQL
+        ================================================== -->
+
+        <section id="view-der" class="view fade-in">
+
+            <div class="panel-card">
+
+                <div class="panel-head">
+
+                    <h3>
+                        <i class="fa-solid fa-diagram-project"></i>
+                        Modelo Entidad–Relación
+                    </h3>
+
+                    <button
+                        class="btn btn-sm btn-primary"
+                        onclick="DBStore.descargarSQL()">
+
+                        <i class="fa-solid fa-download"></i>
+                        Descargar schema.sql
+                    </button>
+
+                </div>
+
+
+                <p class="hint-text">
+                    Esquema relacional de referencia para almacenar
+                    experimentos, métodos, iteraciones y resultados.
+                    El historial de esta versión se almacena localmente
+                    en el navegador.
+                </p>
+
+
+                <div class="der-diagram">
+
+                    <div class="er-entity">
+
+                        <div class="er-title">caso_estudio</div>
+
+                        <ul>
+                            <li><strong>PK</strong> id</li>
+                            <li>nombre</li>
+                            <li>modelo_version</li>
+                        </ul>
+
+                    </div>
+
+
+                    <div class="er-arrow">1 → N</div>
+
+
+                    <div class="er-entity">
+
+                        <div class="er-title">escenario</div>
+
+                        <ul>
+                            <li><strong>PK</strong> id</li>
+                            <li><strong>FK</strong> caso_id</li>
+                            <li>tipo</li>
+                            <li>parametros_json</li>
+                            <li>fuente_datos</li>
+                        </ul>
+
+                    </div>
+
+
+                    <div class="er-arrow">1 → N</div>
+
+
+                    <div class="er-entity">
+
+                        <div class="er-title">simulacion</div>
+
+                        <ul>
+                            <li><strong>PK</strong> id</li>
+                            <li><strong>FK</strong> escenario_id</li>
+                            <li>fecha</li>
+                            <li>equipo</li>
+                            <li>estado</li>
+                        </ul>
+
+                    </div>
+
+
+                    <div class="er-arrow">1 → N</div>
+
+
+                    <div class="er-entity">
+
+                        <div class="er-title">ejecucion_metodo</div>
+
+                        <ul>
+                            <li><strong>PK</strong> id</li>
+                            <li><strong>FK</strong> simulacion_id</li>
+                            <li>metodo</li>
+                            <li>tolerancia</li>
+                            <li>convergio</li>
+                        </ul>
+
+                    </div>
+
+
+                    <div class="er-arrow">1 → N</div>
+
+
+                    <div class="er-entity">
+
+                        <div class="er-title">iteracion_resultado</div>
+
+                        <ul>
+                            <li><strong>PK</strong> id</li>
+                            <li><strong>FK</strong> ejecucion_id</li>
+                            <li>numero</li>
+                            <li>aproximacion_json</li>
+                            <li>residual</li>
+                        </ul>
+
+                    </div>
+
+
+                    <div class="er-arrow">1 → N</div>
+
+
+                    <div class="er-entity">
+
+                        <div class="er-title">resultado_resumen</div>
+
+                        <ul>
+                            <li><strong>PK</strong> id</li>
+                            <li><strong>FK</strong> ejecucion_id</li>
+                            <li>referencia</li>
+                            <li>valor_json</li>
+                            <li>metrica_error_json</li>
+                        </ul>
+
+                    </div>
+
+                </div>
+
+
+                <h3 class="sql-heading">
+                    <i class="fa-solid fa-database"></i>
+                    Vista previa del esquema SQL
+                </h3>
+
+                <pre
+                    class="sql-preview"
+                    id="sql-code-preview">
+                </pre>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             PIE DE PÁGINA
+        ================================================== -->
+
+        <footer class="app-footer">
+
+            <span>
+                SIMTELE-RISK · COM-254 Métodos Numéricos I · UMSA
+            </span>
+
+            <span>
+                Ingeniería de Sistemas · La Paz, Bolivia
+            </span>
+
+            <span>
+                Datos sintéticos y fines académicos.
+            </span>
+
+        </footer>
+
     </main>
 
-    <footer>
-        <p>SIMTELE-RISK · COM-254 · Métodos Numéricos I</p>
-        <p>Proyecto académico · Mención: Ingeniería de Sistemas</p>
-    </footer>
 
-    <script type="module" src="js/app.js"></script>
+    <!-- =====================================================
+         LIBRERÍAS EXTERNAS
+    ====================================================== -->
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+
+    <!-- =====================================================
+         MOTORES Y CONTROLADOR
+    ====================================================== -->
+
     <script src="js/datos.js"></script>
-    <script src="js/metodos.js"></script>
     <script src="js/errores.js"></script>
+    <script src="js/metodos.js"></script>
+    <script src="js/metodos_avanzados.js"></script>
     <script src="js/database.js"></script>
     <script src="js/app.js"></script>
 
-    <!-- Nuevo módulo -->
-    <script src="js/metodos_avanzados.js"></script>
 </body>
 </html>
