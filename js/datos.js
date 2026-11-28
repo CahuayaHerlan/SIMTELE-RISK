@@ -1,187 +1,261 @@
+/**
+ * SIMTELE-RISK
+ * Datos de los cuatro módulos y sus escenarios experimentales.
+ */
 
-function multiplicarMatrizVector(A, x) {
-    return A.map(fila => fila.reduce((suma, valor, j) => suma + valor * x[j], 0));
-}
+const SIMTELE_DATA = {
+    modulos: [
+        {
+            id: "detencion",
+            codigo: "M01",
+            titulo: "Detención de emergencia de cabinas",
+            pregunta: "¿Cómo varían el tiempo y la distancia de detención cuando cambian la velocidad inicial y la desaceleración?",
+            icono: "fa-train",
+            color: "#0ea5e9",
+            ecuaciones: [
+                "v(t) = v0 - a(t + 0.5γt²)",
+                "x'(t) = v(t)"
+            ],
+            familias: ["Raíces", "Integración", "EDO"],
+            escenarios: {
+                NORMAL: {
+                    nombre: "Normal",
+                    descripcion: "Parámetros nominales de velocidad y frenado.",
+                    fuente: "Datos sintéticos de referencia.",
+                    params: {
+                        v0: 20,
+                        a: 2,
+                        gamma: 0,
+                        x0: 0,
+                        t_reaccion: 1.2,
+                        tol: 0.000001,
+                        n_sub: 20,
+                        paso_h: 0.05
+                    }
+                },
+                ESTRES: {
+                    nombre: "Estrés",
+                    descripcion: "Mayor velocidad inicial y menor desaceleración.",
+                    fuente: "Perturbación experimental sintética.",
+                    params: {
+                        v0: 30,
+                        a: 1.2,
+                        gamma: 0.01,
+                        x0: 0,
+                        t_reaccion: 1.5,
+                        tol: 0.000001,
+                        n_sub: 40,
+                        paso_h: 0.1
+                    }
+                },
+                MAL_CONDICIONADO: {
+                    nombre: "Mal condicionado",
+                    descripcion: "Desaceleración pequeña para observar la sensibilidad del tiempo de detención.",
+                    fuente: "Prueba de sensibilidad de parámetros.",
+                    params: {
+                        v0: 25,
+                        a: 0.25,
+                        gamma: 0.001,
+                        x0: 0,
+                        t_reaccion: 2,
+                        tol: 0.0000001,
+                        n_sub: 80,
+                        paso_h: 0.1
+                    }
+                }
+            }
+        },
 
-const matrizNormal = [
-    [4, -1, 0, 0],
-    [-1, 4, -1, 0],
-    [0, -1, 4, -1],
-    [0, 0, -1, 3]
-];
+        {
+            id: "deterioro",
+            codigo: "M02",
+            titulo: "Deterioro mecánico y mantenimiento",
+            pregunta: "¿En qué instante un indicador hipotético de deterioro alcanza el umbral de inspección?",
+            icono: "fa-gears",
+            color: "#f59e0b",
+            ecuaciones: [
+                "D(t) = D0 + αt + βt²",
+                "D(t) - Dumbral = 0"
+            ],
+            familias: ["Raíces", "Sistemas lineales"],
+            escenarios: {
+                NORMAL: {
+                    nombre: "Normal",
+                    descripcion: "Crecimiento moderado del indicador de deterioro.",
+                    fuente: "Modelo cuadrático sintético.",
+                    params: {
+                        D0: 10,
+                        alpha: 1.5,
+                        beta: 0.08,
+                        D_umbral: 40,
+                        tol: 0.000001
+                    }
+                },
+                ESTRES: {
+                    nombre: "Estrés",
+                    descripcion: "Incremento de las tasas de deterioro.",
+                    fuente: "Perturbación de coeficientes.",
+                    params: {
+                        D0: 15,
+                        alpha: 2.5,
+                        beta: 0.16,
+                        D_umbral: 55,
+                        tol: 0.000001
+                    }
+                },
+                MAL_CONDICIONADO: {
+                    nombre: "Mal condicionado",
+                    descripcion: "Coeficientes que producen una raíz sensible ante perturbaciones.",
+                    fuente: "Prueba de sensibilidad numérica.",
+                    params: {
+                        D0: 20,
+                        alpha: 0.02,
+                        beta: 0.002,
+                        D_umbral: 20.1,
+                        tol: 0.0000001,
+                        cond_alta: true
+                    }
+                }
+            }
+        },
 
-const matrizMalCondicionada = [
-    [1, 0.99, 0.99, 0.99],
-    [0.99, 1, 0.99, 0.99],
-    [0.99, 0.99, 1, 0.99],
-    [0.99, 0.99, 0.99, 1]
-];
+        {
+            id: "oscilaciones",
+            codigo: "M03",
+            titulo: "Oscilaciones por viento en vano",
+            pregunta: "¿Cómo cambia la oscilación al modificar la fuerza externa, el amortiguamiento y los parámetros del modelo?",
+            icono: "fa-wind",
+            color: "#10b981",
+            ecuaciones: [
+                "x' = v",
+                "v' = (F(t) - cv - kx)/m"
+            ],
+            familias: ["EDO", "Integración"],
+            escenarios: {
+                NORMAL: {
+                    nombre: "Normal",
+                    descripcion: "Respuesta dinámica con fuerza externa moderada.",
+                    fuente: "Modelo masa-resorte-amortiguador.",
+                    params: {
+                        m: 1000,
+                        c: 300,
+                        k: 12000,
+                        F0: 500,
+                        wf: 2,
+                        x0: 0.02,
+                        v0: 0,
+                        h: 0.05,
+                        T: 10
+                    }
+                },
+                ESTRES: {
+                    nombre: "Estrés",
+                    descripcion: "Mayor fuerza externa y menor amortiguamiento.",
+                    fuente: "Perturbación de la fuerza y amortiguamiento.",
+                    params: {
+                        m: 1000,
+                        c: 100,
+                        k: 12000,
+                        F0: 1800,
+                        wf: 3,
+                        x0: 0.05,
+                        v0: 0,
+                        h: 0.05,
+                        T: 15
+                    }
+                },
+                MAL_CONDICIONADO: {
+                    nombre: "Mal condicionado",
+                    descripcion: "Paso de integración amplio para examinar la sensibilidad numérica.",
+                    fuente: "Prueba de paso temporal.",
+                    params: {
+                        m: 500,
+                        c: 20,
+                        k: 30000,
+                        F0: 2500,
+                        wf: 7,
+                        x0: 0.1,
+                        v0: 0,
+                        h: 0.2,
+                        T: 12
+                    }
+                }
+            }
+        },
 
-const referenciaNormal = [1, 2, -1, 1];
-const referenciaEstres = [1.1, 1.9, -0.9, 0.95];
-const referenciaMalCondicionada = [1, -1, 2, -2];
-
-export const casos = [
-    {
-        id: 1,
-        nombre: "Detención de emergencia",
-        descripcion: "Estudio del movimiento de una cabina durante una detención de emergencia hipotética.",
-        pregunta: "¿Qué distancia recorrería una cabina hasta detenerse completamente?",
-        modelo: "v(t) = v₀ - at",
-        ecuaciones: [
-            "v(t) = v₀ - at",
-            "x(t) = x₀ + v₀t - (at²)/2",
-            "t_det = v₀/a",
-            "d_f = v₀²/(2a)"
-        ],
-        metodos: "RK2, RK4, integración compuesta y métodos de raíces.",
-        escenarios: {
-            NORMAL: "Velocidad y desaceleración nominales.",
-            ESTRES: "Mayor velocidad inicial y menor desaceleración.",
-            MAL_CONDICIONADO: "Desaceleración pequeña, que aumenta la sensibilidad del tiempo de detención."
+        {
+            id: "sensores",
+            codigo: "M04",
+            titulo: "Reconstrucción de señales de sensores",
+            pregunta: "¿Cómo reconstruir datos faltantes y medir la distorsión causada por el ruido?",
+            icono: "fa-wave-square",
+            color: "#8b5cf6",
+            ecuaciones: [
+                "y(t) = sen(t)",
+                "y(t) = e^(-0.4t) cos(2t)"
+            ],
+            familias: ["Interpolación", "Raíces"],
+            escenarios: {
+                NORMAL: {
+                    nombre: "Normal",
+                    descripcion: "Reconstrucción de una señal con nodos regulares y sin ruido.",
+                    fuente: "Función analítica sintética.",
+                    params: {
+                        n_nodos: 7,
+                        ruido: 0,
+                        perturb_central: 0,
+                        t_eval: 1.5,
+                        funcion: "sin"
+                    }
+                },
+                ESTRES: {
+                    nombre: "Estrés",
+                    descripcion: "Reconstrucción con perturbaciones en las lecturas.",
+                    fuente: "Ruido sintético.",
+                    params: {
+                        n_nodos: 9,
+                        ruido: 0.04,
+                        perturb_central: 0.08,
+                        t_eval: 2,
+                        funcion: "sin"
+                    }
+                },
+                MAL_CONDICIONADO: {
+                    nombre: "Mal condicionado",
+                    descripcion: "Mayor número de nodos y perturbación central para analizar sensibilidad.",
+                    fuente: "Prueba de sensibilidad interpolatoria.",
+                    params: {
+                        n_nodos: 15,
+                        ruido: 0.02,
+                        perturb_central: 0.15,
+                        t_eval: 5.8,
+                        funcion: "exp"
+                    }
+                }
+            }
         }
-    },
-    {
-        id: 2,
-        nombre: "Deterioro mecánico y mantenimiento",
-        descripcion: "Estimación del deterioro mecánico mediante un modelo matemático hipotético.",
-        pregunta: "¿En qué momento el deterioro alcanzaría un umbral establecido?",
-        modelo: "D(t) = D₀ + αt + βt²",
-        ecuaciones: [
-            "D(t) = D₀ + αt + βt²",
-            "f(t) = D₀ + αt + βt² - D_umbral",
-            "A · x = b"
-        ],
-        metodos: "Bisección, Newton-Raphson, secante, Jacobi, Gauss-Seidel, LU y gradiente conjugado.",
-        escenarios: {
-            NORMAL: "Parámetros nominales y sistema lineal de referencia.",
-            ESTRES: "Variación de los parámetros de deterioro y de la solución de referencia.",
-            MAL_CONDICIONADO: "Matriz sensible a perturbaciones numéricas."
-        }
-    },
-    {
-        id: 3,
-        nombre: "Oscilaciones por viento",
-        descripcion: "Estudio de las oscilaciones de una cabina ante una fuerza externa hipotética.",
-        pregunta: "¿Cómo cambia la oscilación al modificar la fuerza del viento y el amortiguamiento?",
-        modelo: "m x'' + c x' + kx = F(t)",
-        ecuaciones: [
-            "x' = v",
-            "v' = [F(t) - cv - kx]/m",
-            "ω₀ = √(k/m)",
-            "ζ = c/(2√(km))"
-        ],
-        metodos: "Runge-Kutta de segundo y cuarto orden e integración numérica.",
-        escenarios: {
-            NORMAL: "Fuerza externa y amortiguamiento nominales.",
-            ESTRES: "Mayor intensidad de la fuerza externa.",
-            MAL_CONDICIONADO: "Amortiguamiento reducido y mayor sensibilidad de la respuesta."
-        }
-    },
-    {
-        id: 4,
-        nombre: "Reconstrucción de señales de sensores",
-        descripcion: "Reconstrucción de registros faltantes mediante señales sintéticas.",
-        pregunta: "¿Cómo reconstruir datos faltantes y medir el error de predicción?",
-        modelo: "y(t) = sen(t)",
-        ecuaciones: [
-            "y(t) = sen(t)",
-            "P(x) = Σ yᵢ Lᵢ(x)",
-            "E_abs = |y_real - y_aprox|"
-        ],
-        metodos: "Interpolación de Lagrange, Newton por diferencias divididas y splines cúbicos.",
-        escenarios: {
-            NORMAL: "Nodos equiespaciados y señal sin ruido.",
-            ESTRES: "Datos con ruido y mayor cantidad de puntos ocultos.",
-            MAL_CONDICIONADO: "Interpolación polinómica de grado elevado y sensibilidad al ruido."
-        }
-    }
-];
-
-export const escenariosLineales = {
-    NORMAL: {
-        nombre: "Normal",
-        A: matrizNormal,
-        xReferencia: referenciaNormal,
-        b: multiplicarMatrizVector(matrizNormal, referenciaNormal),
-        descripcion: "Matriz diagonalmente dominante y solución de referencia conocida."
-    },
-    ESTRES: {
-        nombre: "Estrés",
-        A: matrizNormal,
-        xReferencia: referenciaEstres,
-        b: multiplicarMatrizVector(matrizNormal, referenciaEstres),
-        descripcion: "Se modifica la solución de referencia para evaluar la respuesta del sistema."
-    },
-    MAL_CONDICIONADO: {
-        nombre: "Mal condicionado",
-        A: matrizMalCondicionada,
-        xReferencia: referenciaMalCondicionada,
-        b: multiplicarMatrizVector(matrizMalCondicionada, referenciaMalCondicionada),
-        descripcion: "Matriz sensible a perturbaciones numéricas; se compara la estabilidad de los métodos."
-    }
-};
-
-export const metodosDisponibles = [
-    { id: "jacobi", nombre: "Jacobi" },
-    { id: "gauss-seidel", nombre: "Gauss-Seidel" },
-    { id: "lu", nombre: "Descomposición LU" },
-    { id: "gradiente", nombre: "Gradiente conjugado" }
-];
-
-export const metodosPorCaso = {
-    1: [
-        ["rk2", "Runge-Kutta 2 (punto medio)"],
-        ["rk4", "Runge-Kutta 4"],
-        ["trapecio", "Trapecio compuesto"],
-        ["simpson", "Simpson 1/3 compuesto"],
-        ["romberg", "Integración de Romberg"],
-        ["biseccion", "Bisección"],
-        ["newton", "Newton-Raphson"],
-        ["secante", "Secante"]
     ],
-    2: [
-        ["biseccion", "Bisección"],
-        ["newton", "Newton-Raphson"],
-        ["secante", "Secante"],
-        ["jacobi", "Jacobi"],
-        ["gauss-seidel", "Gauss-Seidel"],
-        ["lu", "Descomposición LU"],
-        ["gradiente", "Gradiente conjugado"]
-    ],
-    3: [
-        ["rk2", "Runge-Kutta 2 (punto medio)"],
-        ["rk4", "Runge-Kutta 4"],
-        ["trapecio", "Trapecio compuesto"],
-        ["simpson", "Simpson 1/3 compuesto"],
-        ["romberg", "Integración de Romberg"]
-    ],
-    4: [
-        ["lagrange", "Interpolación de Lagrange"],
-        ["newton-interpolacion", "Newton por diferencias divididas"],
-        ["spline", "Spline cúbico natural"]
-    ]
-};
 
-export const parametrosCasos = {
-    1: {
-        NORMAL: { x0: 0, v0: 8, a: 1.6, tiempo: 8 },
-        ESTRES: { x0: 0, v0: 10, a: 1.2, tiempo: 10 },
-        MAL_CONDICIONADO: { x0: 0, v0: 8, a: 0.08, tiempo: 100 }
-    },
-    2: {
-        NORMAL: { D0: 10, alpha: 0.8, beta: 0.025, umbral: 50 },
-        ESTRES: { D0: 12, alpha: 1.2, beta: 0.04, umbral: 50 },
-        MAL_CONDICIONADO: { D0: 10, alpha: 0.0001, beta: 0.00001, umbral: 10.1 }
-    },
-    3: {
-        NORMAL: { masa: 500, amortiguamiento: 80, rigidez: 1200, fuerza: 100, frecuencia: 1.2, x0: 0.02, v0: 0, tiempo: 10 },
-        ESTRES: { masa: 500, amortiguamiento: 40, rigidez: 1200, fuerza: 250, frecuencia: 1.2, x0: 0.02, v0: 0, tiempo: 10 },
-        MAL_CONDICIONADO: { masa: 500, amortiguamiento: 5, rigidez: 1200, fuerza: 400, frecuencia: 1.2, x0: 0.02, v0: 0, tiempo: 10 }
-    },
-    4: {
-        NORMAL: { intervalo: 6.283185307179586, amplitud: 1, frecuencia: 1, puntos: 9, ocultos: 3, ruido: 0 },
-        ESTRES: { intervalo: 6.283185307179586, amplitud: 1, frecuencia: 1, puntos: 9, ocultos: 6, ruido: 0.05 },
-        MAL_CONDICIONADO: { intervalo: 10, amplitud: 1, frecuencia: 1, puntos: 21, ocultos: 6, ruido: 0.001 }
+    matricesSPD: {
+        NORMAL: {
+            A: [
+                [10, 2, 1, 1],
+                [2, 9, 1, 1],
+                [1, 1, 8, 2],
+                [1, 1, 2, 7]
+            ],
+            xExacta: [1, 2, 3, 4]
+        },
+
+        MAL_CONDICIONADO: {
+            // Matriz de Hilbert: simétrica y definida positiva.
+            A: [
+                [1, 1 / 2, 1 / 3, 1 / 4],
+                [1 / 2, 1 / 3, 1 / 4, 1 / 5],
+                [1 / 3, 1 / 4, 1 / 5, 1 / 6],
+                [1 / 4, 1 / 5, 1 / 6, 1 / 7]
+            ],
+            xExacta: [1, 2, 3, 4]
+        }
     }
 };
