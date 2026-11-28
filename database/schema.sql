@@ -1,92 +1,188 @@
+-- ============================================================
+-- SIMTELE-RISK
+-- Esquema relacional de referencia
+-- Proyecto Integrador COM-254
+-- Universidad Mayor de San Andrés
+-- Ingeniería de Sistemas
+--
+-- Motor de referencia: SQLite
+-- ============================================================
 
 PRAGMA foreign_keys = ON;
 
+-- ============================================================
+-- 1. CASO DE ESTUDIO
+-- ============================================================
+
 CREATE TABLE IF NOT EXISTS caso_estudio (
-    id INTEGER PRIMARY KEY,
-    codigo TEXT NOT NULL UNIQUE,
-    nombre TEXT NOT NULL
+    id VARCHAR(32) PRIMARY KEY,
+    nombre VARCHAR(120) NOT NULL,
+    modelo_version VARCHAR(20) NOT NULL
 );
+
+-- ============================================================
+-- 2. ESCENARIO EXPERIMENTAL
+-- ============================================================
 
 CREATE TABLE IF NOT EXISTS escenario (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    caso_id INTEGER NOT NULL,
-    tipo TEXT NOT NULL CHECK (
-        tipo IN ('NORMAL', 'ESTRES', 'MAL_CONDICIONADO')
-    ),
-    descripcion TEXT,
-    parametros_json TEXT,
-    UNIQUE (caso_id, tipo),
+    caso_id VARCHAR(32) NOT NULL,
+
+    tipo VARCHAR(30) NOT NULL
+        CHECK (
+            tipo IN (
+                'NORMAL',
+                'ESTRES',
+                'MAL_CONDICIONADO'
+            )
+        ),
+
+    parametros_json TEXT NOT NULL,
+    fuente_datos TEXT NOT NULL,
+
     FOREIGN KEY (caso_id)
         REFERENCES caso_estudio(id)
-        ON DELETE CASCADE
 );
 
+-- ============================================================
+-- 3. SIMULACIÓN
+-- ============================================================
+
 CREATE TABLE IF NOT EXISTS simulacion (
-    id TEXT PRIMARY KEY,
-    escenario_id INTEGER NOT NULL,
-    fecha TEXT NOT NULL,
-    estado TEXT NOT NULL,
+    id VARCHAR(40) PRIMARY KEY,
+
+    escenario_id INTEGER,
+
+    fecha TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    equipo VARCHAR(80),
+    estado VARCHAR(30) NOT NULL,
+
+    modulo_id VARCHAR(32),
+    escenario_tipo VARCHAR(30),
+
+    parametros_json TEXT,
+    resultados_json TEXT,
+
     FOREIGN KEY (escenario_id)
         REFERENCES escenario(id)
-        ON DELETE CASCADE
 );
+
+-- ============================================================
+-- 4. EJECUCIÓN DE MÉTODOS
+-- ============================================================
 
 CREATE TABLE IF NOT EXISTS ejecucion_metodo (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    simulacion_id TEXT NOT NULL,
-    metodo TEXT NOT NULL,
-    tolerancia REAL,
-    paso REAL,
+
+    simulacion_id VARCHAR(40) NOT NULL,
+
+    metodo VARCHAR(80) NOT NULL,
+
+    tolerancia DOUBLE,
+    paso DOUBLE,
     max_iter INTEGER,
-    convergio INTEGER NOT NULL,
-    parametros_usados_json TEXT NOT NULL,
+
+    convergio BOOLEAN NOT NULL,
+    tiempo_ms DOUBLE,
+
     FOREIGN KEY (simulacion_id)
         REFERENCES simulacion(id)
-        ON DELETE CASCADE
 );
+
+-- ============================================================
+-- 5. RESULTADOS DE ITERACIONES
+-- ============================================================
 
 CREATE TABLE IF NOT EXISTS iteracion_resultado (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
+
     ejecucion_id INTEGER NOT NULL,
+
     numero INTEGER NOT NULL,
-    aproximacion_json TEXT,
-    residual REAL,
-    error_abs REAL,
-    error_rel REAL,
+
+    aproximacion_json TEXT NOT NULL,
+
+    residual DOUBLE,
+    error_abs DOUBLE,
+    error_rel DOUBLE,
+
     FOREIGN KEY (ejecucion_id)
         REFERENCES ejecucion_metodo(id)
-        ON DELETE CASCADE
 );
+
+-- ============================================================
+-- 6. RESUMEN DE RESULTADOS
+-- ============================================================
 
 CREATE TABLE IF NOT EXISTS resultado_resumen (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
+
     ejecucion_id INTEGER NOT NULL,
-    referencia_json TEXT,
+
+    referencia DOUBLE,
+
     valor_json TEXT NOT NULL,
-    metrica_error_json TEXT,
-    interpretacion TEXT,
+    metrica_error_json TEXT NOT NULL,
+
+    interpretacion TEXT NOT NULL,
+
     FOREIGN KEY (ejecucion_id)
         REFERENCES ejecucion_metodo(id)
-        ON DELETE CASCADE
 );
 
-CREATE INDEX IF NOT EXISTS idx_escenario_caso
-ON escenario(caso_id);
+-- ============================================================
+-- DATOS INICIALES: LOS CUATRO MÓDULOS
+-- ============================================================
 
-CREATE INDEX IF NOT EXISTS idx_simulacion_escenario
-ON simulacion(escenario_id);
+INSERT OR IGNORE INTO caso_estudio
+(id, nombre, modelo_version)
+VALUES
+(
+    'detencion',
+    'Detención de emergencia de cabinas',
+    'v3.0'
+),
+(
+    'deterioro',
+    'Deterioro mecánico y mantenimiento',
+    'v3.0'
+),
+(
+    'oscilaciones',
+    'Oscilaciones por viento en vano',
+    'v3.0'
+),
+(
+    'sensores',
+    'Reconstrucción de señales de sensores',
+    'v3.0'
+);
 
-CREATE INDEX IF NOT EXISTS idx_ejecucion_simulacion
-ON ejecucion_metodo(simulacion_id);
+-- ============================================================
+-- CONSULTAS DE COMPROBACIÓN
+-- ============================================================
 
-CREATE INDEX IF NOT EXISTS idx_iteracion_ejecucion
-ON iteracion_resultado(ejecucion_id);
+-- Ver los cuatro módulos registrados.
+SELECT *
+FROM caso_estudio;
 
-CREATE INDEX IF NOT EXISTS idx_resumen_ejecucion
-ON resultado_resumen(ejecucion_id);
+-- Consultar los escenarios existentes.
+SELECT *
+FROM escenario;
 
-INSERT OR IGNORE INTO caso_estudio (id, codigo, nombre) VALUES
-(1, 'DETENCION', 'Detención de emergencia'),
-(2, 'DETERIORO', 'Deterioro mecánico y mantenimiento'),
-(3, 'OSCILACIONES', 'Oscilaciones por viento'),
-(4, 'SENSORES', 'Reconstrucción de señales de sensores');
+-- Consultar las simulaciones guardadas.
+SELECT *
+FROM simulacion;
+
+-- Consultar los métodos ejecutados.
+SELECT *
+FROM ejecucion_metodo;
+
+-- Consultar los resultados de iteraciones.
+SELECT *
+FROM iteracion_resultado;
+
+-- Consultar los resúmenes.
+SELECT *
+FROM resultado_resumen;
