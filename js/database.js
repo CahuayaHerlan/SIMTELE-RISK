@@ -10,9 +10,9 @@
 const DBStore = (() => {
     "use strict";
 
-    const KEY = "SIMTELE_RISK_DB_V3";
-    const OLD_KEY = "SIMTELE_RISK_DB_V2";
-    const MAX_REGISTROS = 500;
+    const KEY = "SIMTELE_RISK_DB_V4";
+    const KEYS_ANTERIORES = ["SIMTELE_RISK_DB_V3", "SIMTELE_RISK_DB_V2"];
+    const MAX_REGISTROS = 100;
 
     const SQL_DDL = `-- SIMTELE-RISK
 -- Esquema relacional de referencia
@@ -115,7 +115,7 @@ INSERT OR IGNORE INTO caso_estudio
 
     function estructuraVacia() {
         return {
-            version: 3,
+            version: 4,
             simulaciones: []
         };
     }
@@ -128,40 +128,45 @@ INSERT OR IGNORE INTO caso_estudio
         try {
             let raw = localStorage.getItem(KEY);
 
-            // Recuperar la versión anterior si todavía no existe V3.
+            // Migración progresiva: V3 o V2 se conservan y pasan a V4.
             if (!raw) {
-                const anterior = localStorage.getItem(OLD_KEY);
-
-                if (anterior) {
-                    const datosAnteriores = JSON.parse(anterior);
-
-                    const migrado = {
-                        version: 3,
-                        simulaciones: Array.isArray(datosAnteriores.simulaciones)
-                            ? datosAnteriores.simulaciones
-                            : []
-                    };
-
-                    localStorage.setItem(KEY, JSON.stringify(migrado));
-                    return migrado;
+                for (const claveAnterior of KEYS_ANTERIORES) {
+                    raw = localStorage.getItem(claveAnterior);
+                    if (raw) break;
                 }
+            }
 
+            if (!raw) return estructuraVacia();
+
+            const datos = JSON.parse(raw);
+
+            if (!datos || !Array.isArray(datos.simulaciones)) {
                 return estructuraVacia();
             }
 
-            const db = JSON.parse(raw);
-
-            if (!db || !Array.isArray(db.simulaciones)) {
-                return estructuraVacia();
-            }
-
-            return {
-                version: 3,
-                simulaciones: db.simulaciones
+            const migrado = {
+                version: 4,
+                simulaciones: datos.simulaciones.map(registro => ({
+                    ...registro,
+                    versionRegistro: registro.versionRegistro || 3,
+                    iterHeaders: Array.isArray(registro.iterHeaders) ? registro.iterHeaders : [],
+                    iterRows: Array.isArray(registro.iterRows) ? registro.iterRows : [],
+                    chart1: registro.chart1 || null,
+                    chart2: registro.chart2 || null
+                }))
             };
+
+            // Escribe la versión nueva solo cuando todavía no existe.
+            if (!localStorage.getItem(KEY)) {
+                localStorage.setItem(KEY, JSON.stringify(migrado));
+            }
+
+            return migrado;
 
         } catch (error) {
             console.error("Error al cargar el historial:", error);
+
+            // No se elimina el dato dañado; la aplicación puede seguir abriendo.
             return estructuraVacia();
         }
     }
@@ -225,9 +230,22 @@ INSERT OR IGNORE INTO caso_estudio
 
             conclusiones: entrada.conclusiones || {},
 
+            // Se conserva el experimento completo para recuperarlo sin
+            // depender exclusivamente de volver a ejecutar los métodos.
+            iterHeaders: Array.isArray(entrada.iterHeaders)
+                ? entrada.iterHeaders
+                : [],
+
+            iterRows: Array.isArray(entrada.iterRows)
+                ? entrada.iterRows
+                : [],
+
+            chart1: entrada.chart1 || null,
+            chart2: entrada.chart2 || null,
+
             estado: entrada.estado || "COMPLETADA",
 
-            versionRegistro: 3
+            versionRegistro: 4
         };
 
         db.simulaciones.unshift(nuevaSimulacion);
@@ -362,7 +380,8 @@ INSERT OR IGNORE INTO caso_estudio
         enlace.click();
         document.body.removeChild(enlace);
 
-        URL.revokeObjectURL(url);
+        // Da tiempo al navegador para iniciar la descarga antes de liberar URL.
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     // ---------------------------------------------------------
