@@ -425,9 +425,12 @@ const App = (() => {
     // =========================================================
 
     function ejecutarSimulacion() {
+        // Evita guardar por accidente un resultado anterior si la nueva
+        // ejecución falla por parámetros inválidos o por un error numérico.
+        ultimaEjecucion = null;
+
         try {
             ocultarAlerta();
-
             validarParametros();
 
             let resultado;
@@ -472,23 +475,7 @@ const App = (() => {
                 mostrarAlerta(resultado.alerta);
             }
 
-            renderTablaResultados(resultado.filas);
-
-            renderTablaIteraciones(
-                resultado.iterHeaders,
-                resultado.iterRows
-            );
-
-            renderCharts(
-                resultado.chart1,
-                resultado.chart2
-            );
-
-            elemento("conclusion-numerica").textContent =
-                resultado.conclusiones.numerica;
-
-            elemento("conclusion-problema").textContent =
-                resultado.conclusiones.problema;
+            renderizarEjecucion(ultimaEjecucion);
 
         } catch (error) {
             console.error(error);
@@ -499,46 +486,82 @@ const App = (() => {
         }
     }
 
+    function renderizarEjecucion(ejecucion) {
+        if (!ejecucion) return;
+
+        renderTablaResultados(ejecucion.filas || []);
+        renderTablaIteraciones(
+            ejecucion.iterHeaders || [],
+            ejecucion.iterRows || []
+        );
+
+        if (ejecucion.chart1 && ejecucion.chart2) {
+            renderCharts(ejecucion.chart1, ejecucion.chart2);
+        }
+
+        elemento("conclusion-numerica").textContent =
+            ejecucion.conclusiones?.numerica || "Sin conclusión numérica.";
+
+        elemento("conclusion-problema").textContent =
+            ejecucion.conclusiones?.problema || "Sin conclusión aplicada.";
+    }
+
     function validarParametros() {
         Object.entries(paramsActuales).forEach(([clave, valor]) => {
-            if (
-                typeof valor === "number" &&
-                !Number.isFinite(valor)
-            ) {
+            if (typeof valor === "number" && !Number.isFinite(valor)) {
                 throw new Error(`El parámetro ${clave} no es válido.`);
             }
         });
 
         if (moduloActual === "detencion") {
-            if (paramsActuales.v0 <= 0 || paramsActuales.a <= 0) {
-                throw new Error("La velocidad y la desaceleración deben ser positivas.");
+            const { v0, a, gamma = 0, paso_h, n_sub, tol } = paramsActuales;
+            if (v0 <= 0 || a <= 0) {
+                throw new Error("La velocidad inicial y la desaceleración deben ser positivas.");
+            }
+            if (paso_h !== undefined && paso_h <= 0) {
+                throw new Error("El paso de integración debe ser positivo.");
+            }
+            if (n_sub !== undefined && n_sub < 2) {
+                throw new Error("La integración requiere al menos dos subintervalos.");
+            }
+            if (tol !== undefined && tol <= 0) {
+                throw new Error("La tolerancia debe ser positiva.");
             }
         }
 
         if (moduloActual === "deterioro") {
-            if (paramsActuales.beta < 0) {
-                throw new Error("El coeficiente beta no puede ser negativo.");
+            const { D0, alpha, beta, D_umbral, tol } = paramsActuales;
+            if (D0 < 0 || D_umbral <= D0) {
+                throw new Error("El umbral debe ser mayor que el deterioro inicial, y ambos no negativos.");
+            }
+            if (beta < 0 || (alpha <= 0 && beta === 0)) {
+                throw new Error("El coeficiente beta no puede ser negativo y el modelo debe representar un deterioro creciente.");
+            }
+            if (tol !== undefined && tol <= 0) {
+                throw new Error("La tolerancia debe ser positiva.");
             }
         }
 
         if (moduloActual === "oscilaciones") {
-            if (
-                paramsActuales.m <= 0 ||
-                paramsActuales.k <= 0 ||
-                paramsActuales.h <= 0 ||
-                paramsActuales.T <= 0
-            ) {
+            const { m, c, k, h, T } = paramsActuales;
+            if (m <= 0 || k <= 0 || h <= 0 || T <= 0) {
                 throw new Error("Masa, rigidez, paso y tiempo deben ser positivos.");
+            }
+            if (c < 0) {
+                throw new Error("El amortiguamiento no puede ser negativo.");
             }
         }
 
         if (moduloActual === "sensores") {
-            if (paramsActuales.n_nodos < 4) {
-                throw new Error("Se requieren al menos cuatro nodos.");
+            const { n_nodos, funcion, t_eval } = paramsActuales;
+            if (!Number.isInteger(Number(n_nodos)) || n_nodos < 4 || n_nodos > 25) {
+                throw new Error("La cantidad de nodos debe estar entre 4 y 25.");
             }
-
-            if (!["sin", "exp"].includes(paramsActuales.funcion)) {
+            if (!["sin", "exp"].includes(funcion)) {
                 throw new Error("La función debe ser 'sin' o 'exp'.");
+            }
+            if (t_eval < 0 || t_eval > 2 * Math.PI) {
+                throw new Error("El punto de evaluación debe estar entre 0 y 2π.");
             }
         }
     }
@@ -575,7 +598,7 @@ const App = (() => {
             -a * (1 + gamma * t);
 
         // Referencia analítica del instante de detención.
-        let tRef;
+                let tRef;
 
         if (Math.abs(gamma) < 1e-14) {
             tRef = v0 / a;
@@ -598,6 +621,10 @@ const App = (() => {
             (a * gamma * t * t * t) / 6;
 
         const dRef = distanciaFrenado(tRef);
+
+        if (Math.ceil(tRef / h) > 100000) {
+            throw new Error("El paso elegido genera más de 100000 pasos de integración. Aumenta paso_h.");
+        }
 
         const rBis = AdvancedMethods.biseccion(
             velocidad,
@@ -1042,9 +1069,9 @@ const App = (() => {
         );
 
         const erroresRaiz = [
-            Math.abs(rBis.raiz - tRef),
-            Math.abs(rNew.raiz - tRef),
-            Math.abs(rSec.raiz - tRef)
+            Math.max(Math.abs(rBis.raiz - tRef), 1e-16),
+            Math.max(Math.abs(rNew.raiz - tRef), 1e-16),
+            Math.max(Math.abs(rSec.raiz - tRef), 1e-16)
         ];
 
         const condicion = ErrorEngine.numeroCondicionInf(A);
@@ -1149,8 +1176,16 @@ const App = (() => {
         const x0 = Number(p.x0);
         const v0 = Number(p.v0);
 
-        const h = Number(p.h);
+        const hSolicitado = Number(p.h);
         const T = Number(p.T);
+
+        // Se ajusta el paso para que T tenga subintervalos uniformes.
+        // Esto evita aplicar Simpson/Trapecio con un último intervalo distinto.
+        const cantidadPasos = Math.max(1, Math.ceil(T / hSolicitado));
+        if (cantidadPasos > 5000) {
+            throw new Error("La simulación requiere demasiados pasos. Aumenta el paso h.");
+        }
+        const h = T / cantidadPasos;
 
         const sistema = (t, y) => [
             y[1],
@@ -1163,7 +1198,7 @@ const App = (() => {
             0,
             T,
             h
-        );
+                    );
 
         const rk4 = AdvancedMethods.rk4Clasico(
             sistema,
@@ -1223,11 +1258,12 @@ const App = (() => {
             h
         );
 
-        const cuadradosRef = xRef.map(x => x * x);
+        // Referencia de la integral calculada sobre la malla fina RK4.
+        const cuadradosRef = ref.y.map(y => y[0] * y[0]);
 
         const intRef = AdvancedMethods.integrarDiscretoSimpson(
             cuadradosRef,
-            h
+            pasoFino
         );
 
         const w0 = Math.sqrt(k / m);
@@ -1793,8 +1829,7 @@ const App = (() => {
             }
         );
     }
-
-    // =========================================================
+        // =========================================================
     // MATRIZ DE LOS 12 ESCENARIOS
     // =========================================================
 
@@ -2039,12 +2074,14 @@ const App = (() => {
 
         renderParamInputs();
 
+        // Primero se recalcula con los parámetros guardados para verificar.
         ejecutarSimulacion();
 
         if (!ultimaEjecucion) return;
 
+        const ejecucionRecalculada = copiar(ultimaEjecucion);
         const valorOriginal = Number(registro.valorVerificacion);
-        const valorNuevo = Number(ultimaEjecucion.valorVerificacion);
+        const valorNuevo = Number(ejecucionRecalculada.valorVerificacion);
 
         const diferencia = Math.abs(valorOriginal - valorNuevo);
 
@@ -2066,6 +2103,14 @@ const App = (() => {
                 : "La diferencia supera la tolerancia definida."),
             coincide ? "ok" : "warning"
         );
+
+        // Se muestra el experimento original guardado (tablas y gráficos incluidos),
+        // no solamente el resultado recién recalculado.
+        if (registro.filas && registro.iterHeaders && registro.iterRows &&
+            registro.chart1 && registro.chart2) {
+            ultimaEjecucion = copiar(registro);
+            renderizarEjecucion(ultimaEjecucion);
+        }
     }
 
     function borrarSim(id) {
