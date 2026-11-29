@@ -12,19 +12,32 @@ const AdvancedMethods = (() => {
     // =========================================================
 
     function biseccion(f, a, b, tol = 1e-8, maxIter = 200) {
+        const historial = [];
+        a = Number(a);
+        b = Number(b);
+        tol = Number(tol);
+        maxIter = Math.max(1, Math.floor(Number(maxIter)));
+
+        if (!Number.isFinite(a) || !Number.isFinite(b) || a >= b ||
+            !Number.isFinite(tol) || tol <= 0 || !Number.isFinite(maxIter)) {
+            throw new Error("Parámetros inválidos para bisección.");
+        }
+
         let fa = f(a);
         let fb = f(b);
 
-        const historial = [];
+        if (!Number.isFinite(fa) || !Number.isFinite(fb)) {
+            throw new Error("La función no es finita en los extremos del intervalo.");
+        }
 
-        if (!Number.isFinite(fa) || !Number.isFinite(fb) || fa * fb > 0) {
-            return {
-                raiz: NaN,
-                residual: NaN,
-                iteraciones: 0,
-                convergio: false,
-                historial
-            };
+        if (Math.abs(fa) <= tol) {
+            return { raiz: a, residual: Math.abs(fa), iteraciones: 0, convergio: true, historial };
+        }
+        if (Math.abs(fb) <= tol) {
+            return { raiz: b, residual: Math.abs(fb), iteraciones: 0, convergio: true, historial };
+        }
+        if (fa * fb > 0) {
+            return { raiz: NaN, residual: NaN, iteraciones: 0, convergio: false, historial };
         }
 
         let anterior = NaN;
@@ -185,7 +198,14 @@ const AdvancedMethods = (() => {
     // =========================================================
 
     function trapecioCompuesto(f, a, b, n) {
-        n = Math.max(1, Math.floor(n));
+        a = Number(a);
+        b = Number(b);
+        n = Math.floor(Number(n));
+
+        if (!Number.isFinite(a) || !Number.isFinite(b) || b <= a ||
+            !Number.isFinite(n) || n < 1) {
+            throw new Error("Parámetros inválidos para el trapecio compuesto.");
+        }
 
         const h = (b - a) / n;
 
@@ -202,7 +222,14 @@ const AdvancedMethods = (() => {
     }
 
     function simpson13Compuesto(f, a, b, n) {
-        n = Math.max(2, Math.floor(n));
+        a = Number(a);
+        b = Number(b);
+        n = Math.floor(Number(n));
+
+        if (!Number.isFinite(a) || !Number.isFinite(b) || b <= a ||
+            !Number.isFinite(n) || n < 2) {
+            throw new Error("Parámetros inválidos para Simpson 1/3 compuesto.");
+        }
 
         if (n % 2 !== 0) n++;
 
@@ -221,7 +248,18 @@ const AdvancedMethods = (() => {
     }
 
     function romberg(f, a, b, niveles = 5, tol = 1e-10) {
-        niveles = Math.max(1, Math.min(10, Math.floor(niveles)));
+        a = Number(a);
+        b = Number(b);
+        niveles = Math.floor(Number(niveles));
+        tol = Number(tol);
+
+        if (!Number.isFinite(a) || !Number.isFinite(b) || b <= a ||
+            !Number.isFinite(niveles) || niveles < 1 ||
+            !Number.isFinite(tol) || tol <= 0) {
+            throw new Error("Parámetros inválidos para Romberg.");
+        }
+
+        niveles = Math.min(10, niveles);
 
         const R = Array.from({ length: niveles }, () =>
             Array(niveles).fill(0)
@@ -273,8 +311,12 @@ const AdvancedMethods = (() => {
     }
 
     function integrarDiscretoTrapecio(valores, h) {
-        if (!Array.isArray(valores) || valores.length < 2) {
-            return NaN;
+        h = Number(h);
+
+        if (!Array.isArray(valores) || valores.length < 2 ||
+            !Number.isFinite(h) || h <= 0 ||
+            !valores.every(v => Number.isFinite(Number(v)))) {
+            throw new Error("Datos inválidos para integración discreta por trapecio.");
         }
 
         let suma = (valores[0] + valores[valores.length - 1]) / 2;
@@ -287,7 +329,15 @@ const AdvancedMethods = (() => {
     }
 
     function integrarDiscretoSimpson(valores, h) {
-        if (!Array.isArray(valores) || valores.length < 3) {
+        h = Number(h);
+
+        if (!Array.isArray(valores) || valores.length < 2 ||
+            !Number.isFinite(h) || h <= 0 ||
+            !valores.every(v => Number.isFinite(Number(v)))) {
+            throw new Error("Datos inválidos para integración discreta por Simpson.");
+        }
+
+        if (valores.length < 3) {
             return integrarDiscretoTrapecio(valores, h);
         }
 
@@ -351,6 +401,10 @@ const AdvancedMethods = (() => {
             soluciones.push([...y]);
         }
 
+        if (t < tf - 1e-12) {
+            throw new Error("RK2 superó el límite de 100000 pasos.");
+        }
+
         return {
             t: tiempos,
             y: soluciones,
@@ -409,6 +463,10 @@ const AdvancedMethods = (() => {
             soluciones.push([...y]);
         }
 
+        if (t < tf - 1e-12) {
+            throw new Error("RK4 superó el límite de 100000 pasos.");
+        }
+
         return {
             t: tiempos,
             y: soluciones,
@@ -422,6 +480,14 @@ const AdvancedMethods = (() => {
     // =========================================================
 
     function lagrangeEval(xs, ys, x) {
+        if (!Array.isArray(xs) || !Array.isArray(ys) ||
+            xs.length < 2 || xs.length !== ys.length ||
+            !Number.isFinite(Number(x)) ||
+            !xs.every(v => Number.isFinite(Number(v))) ||
+            !ys.every(v => Number.isFinite(Number(v)))) {
+            throw new Error("Datos inválidos para interpolación de Lagrange.");
+        }
+
         let resultado = 0;
 
         for (let i = 0; i < xs.length; i++) {
@@ -450,6 +516,13 @@ const AdvancedMethods = (() => {
     // =========================================================
 
     function newtonTablaDifDiv(xs, ys) {
+        if (!Array.isArray(xs) || !Array.isArray(ys) ||
+            xs.length < 2 || xs.length !== ys.length ||
+            !xs.every(v => Number.isFinite(Number(v))) ||
+            !ys.every(v => Number.isFinite(Number(v)))) {
+            throw new Error("Datos inválidos para diferencias divididas de Newton.");
+        }
+
         const n = xs.length;
 
         const tabla = Array.from({ length: n }, () =>
@@ -478,6 +551,14 @@ const AdvancedMethods = (() => {
     }
 
     function newtonEval(xs, coeficientes, x) {
+        if (!Array.isArray(xs) || !Array.isArray(coeficientes) ||
+            xs.length === 0 || xs.length !== coeficientes.length ||
+            !Number.isFinite(Number(x)) ||
+            !xs.every(v => Number.isFinite(Number(v))) ||
+            !coeficientes.every(v => Number.isFinite(Number(v)))) {
+            throw new Error("Datos inválidos para evaluar el polinomio de Newton.");
+        }
+
         let resultado = coeficientes[coeficientes.length - 1];
 
         for (let i = coeficientes.length - 2; i >= 0; i--) {
@@ -494,10 +575,16 @@ const AdvancedMethods = (() => {
     // =========================================================
 
     function splineCubicoNatural(xs, ys) {
+        if (!Array.isArray(xs) || !Array.isArray(ys)) {
+            throw new Error("Los nodos y valores deben ser arreglos.");
+        }
+
         const n = xs.length;
 
-        if (n < 3 || ys.length !== n) {
-            throw new Error("Se necesitan al menos tres nodos.");
+        if (n < 3 || ys.length !== n ||
+            !xs.every(v => Number.isFinite(Number(v))) ||
+            !ys.every(v => Number.isFinite(Number(v)))) {
+            throw new Error("Se necesitan al menos tres nodos finitos y vectores de igual longitud.");
         }
 
         const h = [];
@@ -560,6 +647,12 @@ const AdvancedMethods = (() => {
         }
 
         return function (x) {
+            x = Number(x);
+
+            if (!Number.isFinite(x) || x < xs[0] || x > xs[n - 1]) {
+                throw new Error("El punto de evaluación está fuera del intervalo de interpolación.");
+            }
+
             let i = n - 2;
 
             for (let j = 0; j < n - 1; j++) {
