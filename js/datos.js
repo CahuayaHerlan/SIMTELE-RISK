@@ -205,7 +205,9 @@ const SIMTELE_DATA = {
                         ruido: 0,
                         perturb_central: 0,
                         t_eval: 1.5,
-                        funcion: "sin"
+                        funcion: "sin",
+                        tol: 0.00000001,
+                        max_iter: 200
                     }
                 },
                 ESTRES: {
@@ -217,7 +219,9 @@ const SIMTELE_DATA = {
                         ruido: 0.04,
                         perturb_central: 0.08,
                         t_eval: 2,
-                        funcion: "sin"
+                        funcion: "sin",
+                        tol: 0.00000001,
+                        max_iter: 300
                     }
                 },
                 MAL_CONDICIONADO: {
@@ -229,7 +233,9 @@ const SIMTELE_DATA = {
                         ruido: 0.02,
                         perturb_central: 0.15,
                         t_eval: 5.8,
-                        funcion: "exp"
+                        funcion: "exp",
+                        tol: 0.0000000001,
+                        max_iter: 500
                     }
                 }
             }
